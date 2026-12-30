@@ -1,6 +1,10 @@
 # IK 分支结构与 DH 延拓：研究汇总
 
-**零上下文读者请从 [`summary/README.md`](summary/README.md) 开始** —— 那是一套面向「完全不知道这个项目」的人写的收束文档（含图、代码与实测数字）；本文件以下的章节是历史积累。
+**2026-12-30 研究收尾**　[研究复盘](summary/06-sr5-closeout.md) · [竖直十二解演示](summary/sr5-vertical.html) · [新构型研究 SOP](summary/07-analytical-ik-sop.md) · [记录表](summary/08-ik-template.md)
+
+固定原版 SR5 对一般完整位姿没有通用根式分支。法兰末轴竖直且指定绕轴角时可以闭式求解。[精确证明](summary/05-sr5-geometric-group.md)给出两个 16 解样本和竖直分支上界。求解器见 [sr5_algebraic.py](sr5_algebraic.py)。
+
+> **以下为阶段记录。** 固定臂与可变机械参数族的区别、3R 旧结论的撤回、整段路径检查的适用范围，以[当前研究索引](summary/README.md)为准。
 
 本目录是为了回答两个问题而建的探索代码，全部在 `py_robot_library` 的分支
 `study/ik-branch-and-continuation` 上。详细的英文实验日志（含每次数字与当时的推理）在

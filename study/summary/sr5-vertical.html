@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SR5 竖直逆解 · 同一位姿的十二种构型</title>
+<style>
+:root{--ink:#172f46;--green:#006e65;--faint:#526a79;--rule:#d8e2e8;--rust:#aa4819;--tint:#e7f4f1;
+  color:var(--ink);font:16px/1.6 "Noto Sans CJK SC","PingFang SC","Microsoft Yahei",sans-serif;background:#f4f7f9;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+main{width:min(1140px,93%);margin:2rem auto 3rem}
+select{font:inherit;font-size:.84rem;padding:.27rem .5rem;border:1px solid #c8d6dd;border-radius:6px;color:var(--green);background:white}
+button,input{accent-color:var(--green)}
+button{font:inherit;color:inherit;background:white;border:1px solid #c8d6dd;border-radius:6px;cursor:pointer;padding:.34rem .78rem}
+button:focus-visible,summary:focus-visible,svg:focus-visible{outline:3px solid #d88a38;outline-offset:2px}
+button:hover:enabled{border-color:var(--green);color:var(--green)}
+button[aria-pressed=true]:enabled{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{color:#7b8990;background:#eff2f4;border-color:#dee5e8;cursor:default}
+header,.row,.top,.legend,.view,.models,.meta,.readouts{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{margin-bottom:1.55rem}
+.tag{color:var(--green);font:600 .85rem/1.6 "Liberation Mono",monospace;letter-spacing:.08em}
+h1{font-size:clamp(1.7rem,3vw,2.38rem);font-family:"Noto Serif CJK SC","Songti SC",serif;line-height:1.5;margin:.2rem 0 .45rem}
+h2{font-size:1.07rem;line-height:1.5}
+.models{padding:.26rem;border:1px solid var(--rule);background:white;border-radius:10px;gap:.28rem}
+.models button{font-size:.92rem;border-color:transparent;font-weight:bold}
+.deck{display:grid;grid-template-columns:1.28fr 1fr;gap:1rem}
+section,details{background:white;border:1px solid var(--rule);border-radius:12px;padding:1.25rem 1.4rem;min-width:0}
+.muted,.legend,.view,.meta,footer{font-size:.88rem;color:var(--faint)}
+.scene{display:flex;flex-direction:column}
+.scene .row label{font-size:.86rem;color:var(--green);cursor:pointer}
+.scene svg{display:block;width:100%;margin:auto 0;aspect-ratio:580/396;touch-action:none;cursor:grab;user-select:none;background:linear-gradient(#fff,#f8fbfc);border-radius:8px}
+.scene svg:active{cursor:grabbing}
+.legend{margin-top:.7rem;column-gap:1rem;row-gap:.2rem;justify-content:center}
+.legend span:before{content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;margin-right:.32rem;background:var(--color)}
+.view{margin-top:.9rem;justify-content:space-between}
+.view label{flex:1;display:flex;align-items:center;white-space:nowrap;gap:.5rem}
+input[type=range]{width:100%;min-width:20px;cursor:pointer}
+.view button{font-size:.82rem;padding:.27rem .54rem}
+.subtitle{margin-top:.1rem}
+.groups{margin-top:.95rem;display:grid;gap:.8rem}
+.group{border-top:1px solid var(--rule);padding-top:.78rem}
+.group b{font-size:.93rem}
+.group small{font-size:.8rem;color:var(--faint)}
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;margin-top:.53rem}
+.picks button{text-align:left;padding:.44rem .5rem;font:600 .93rem/1.2 "Liberation Mono",monospace}
+.picks span{display:block;font:normal .78rem/1.4 "Liberation Mono",monospace;margin-top:.26rem}
+.notice{color:var(--rust);background:#fcf4ec;padding:.62rem .8rem;border-radius:6px;font-size:.86rem;margin-top:.95rem}
+.results,details{margin-top:1rem}
+#active{color:var(--green)}
+.readouts{margin:1rem 0;border:1px solid var(--rule);border-radius:8px;display:grid;gap:0;grid-template-columns:repeat(6,1fr);overflow:hidden}
+.value{padding:.66rem .8rem}
+.value+.value{border-left:1px solid var(--rule)}
+.value b{display:block;font-size:.82rem;color:var(--faint)}
+.value span{font-size:1.2rem;font-family:"Liberation Mono",monospace;font-weight:600}
+.value.highlight{background:var(--tint);color:var(--green)}
+.value.warn{background:#fcf4ec;color:var(--rust)}
+.explain{display:grid;grid-template-columns:1fr 1fr;gap:1.7rem;border-top:1px solid var(--rule);padding-top:1rem}
+.equation{font:600 1.05rem/1.75 "Noto Serif CJK SC",serif}
+.equation mark{background:var(--tint);color:var(--green);padding:.1rem .24rem}
+.meta{column-gap:1.2rem;row-gap:.16rem}
+summary{font-size:.99rem;font-weight:bold;cursor:pointer}
+details p{margin-top:.75rem;font-size:.9rem}
+footer{padding:1.2rem .3rem}
+@media(max-width:980px){
+  .deck{grid-template-columns:1fr 1fr}
+  section,details{padding:1rem}
+  .picks{gap:.27rem}.picks button{padding:.42rem .28rem}
+  .value{padding:.5rem}.value span{font-size:1.02rem}
+}
+@media(max-width:780px){
+  main{margin:1.1rem auto}.deck,.explain{grid-template-columns:1fr;gap:.85rem}
+  .picks button{padding:.5rem .3rem;text-align:center}
+  .scene svg{max-height:380px}
+  .value span{font-size:1rem}.readouts{grid-template-columns:repeat(3,1fr)}
+  .value:nth-child(4){border-left:0}.value:nth-child(n+4){border-top:1px solid var(--rule)}
+  .view{gap:.48rem}.view label{gap:.23rem}
+  .legend{font-size:.75rem;column-gap:.7rem}
+  header{margin-bottom:1rem}
+}
+@media(max-width:450px){
+  .scene .row label,.view{font-size:.8rem}
+  section,details{padding:.9rem}
+  .group b{font-size:.87rem}
+  .group small{font-size:.75rem}
+  .picks span{font-size:.72rem}.readouts .value span{font-size:.88rem}
+  .view button{padding:.25rem .4rem}
+}
+</style>
+<main>
+<header>
+  <div>
+    <div class="tag">SR5　/　竖直末轴</div>
+    <h1>同一位姿，十二种构型</h1>
+    <p>法兰原点固定在 (400, 0, 831.5) mm，朝向 R = I。切换构型，观察肘部和腕部。</p>
+  </div>
+  <div class="models" role="group" aria-label="按机型筛选">
+    <button id="sr5" aria-pressed="true">SR5 · 12 组</button>
+    <button id="v2" aria-pressed="false">SR5 v2 · 8 组</button>
+  </div>
+</header>
+<div class="deck">
+  <section class="scene">
+    <div class="row"><h2 id="active"></h2><label><input id="ghost" type="checkbox" checked>叠加其余构型</label></div>
+    <svg id="plot" viewBox="0 0 580 396" role="img" aria-label="六个关节原点的正交投影，可拖动旋转视角"></svg>
+    <div class="legend">
+      <span style="--color:#234864">基座与臂</span><span style="--color:#00897d">腕部偏置 CP</span><span style="--color:#c95420">法兰 F</span>
+    </div>
+    <div class="view">
+      <label>方位<input id="az" type="range" min="-180" max="180" value="34"></label>
+      <label>俯仰<input id="el" type="range" min="-85" max="90" value="22"></label>
+      <button id="top">俯视</button><button id="reset">复位</button>
+    </div>
+  </section>
+  <section>
+    <div class="row"><h2>选择构型</h2><select id="group" aria-label="按构型分组筛选"><option value="-1">全部分组</option><option value="0">甲 · 零位</option><option value="1">甲 · 半周</option><option value="2">乙 · 同角</option></select></div>
+    <p class="muted subtitle">每个编号下方是第一轴角度。点选后可拖动投影图。</p>
+    <div id="groups" class="groups"></div>
+    <div class="notice" id="limit"></div>
+  </section>
+</div>
+<section class="results" aria-live="polite">
+  <div class="row"><h2 id="name"></h2><span class="muted" id="pass"></span></div>
+  <div class="readouts" id="angles"></div>
+  <div class="explain">
+    <div>
+      <p class="equation" id="factor"></p>
+      <p id="reason"></p>
+      <div class="meta" id="data"></div>
+    </div>
+    <div>
+      <b>用六段原始矩阵做正运动学复核</b>
+      <p id="residual"></p>
+      <p class="muted">误差取自未舍入的角度。旋转误差为 ‖R<sub>FK</sub> − I‖<sub>F</sub>。</p>
+    </div>
+  </div>
+</section>
+<details>
+  <summary>为什么这里恰好有 4 + 4 + 4 组？</summary>
+  <p>取默认基座与工具。P 为第五、六轴交点，C 为第四、五轴交点。由法兰 F 沿竖直方向退回 103.5 mm，得到 P = (400, 0, 728) mm。向量 CP 的长度为 136 mm，且垂直于末轴，所以 C 与 P 必须等高。</p>
+  <p>记 θ = q₂ − q₃，k = −136 sin q₄，τ = 136 cos q₄，长度单位为 mm。CP 的高度差为 −k sin θ。令它为零有两条路。</p>
+  <p><b>甲类 · k = 0</b>　第四轴处于零位或转过半周。分别取 τ = 136 或 −136，点 P 在径向的投影 ρ 都有正负两个选择。每个 ρ 对应的上臂长度方程有两个 θ，两个第四轴角度各给出四组。</p>
+  <p><b>乙类 · sin θ = 0</b>　本例中 θ = π 需要上臂提供 800 mm 高差，超过上臂长度。因此只保留 θ = 0。上臂径向分量有两个符号，对应 k 约为 23.810 或 70.410 mm。每个 k 又有两个 τ，共得到另外四组。</p>
+  <p>本页在浏览器中直接计算这个特例的闭式解，再按机型检查六轴限位。原版与 v2 的连杆几何相同。整周等价的角度只计一次，图中折线按顺序连接模型的六个关节原点，灰线为筛选范围内的其他合限解。推导可查阅仓库中的 06-sr5-closeout.md 第 2、3 节。</p>
+</details>
+<footer>本例只比较静态位姿。图中省略了连杆外形和环境，未检查碰撞，也未验证构型之间存在可行路径。</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const {sin,cos,hypot,sqrt,acos,atan2,PI}=Math;
+const degree = a => a * 180/PI;
+const wrap = a => a - 2*PI*Math.floor((a+PI)/(2*PI));
+const fixed = (x,n=3) => (Math.abs(x)<0.5*10**(-n)?0:x).toFixed(n).replace('-','−');
+const angle = (a,n=3) => fixed(degree(a),n)+'°';
+const names=['甲 · 第四轴零位','甲 · 第四轴半周','乙 · 第二、三轴同角'];
+const labels=['零位','半周','同角'];
+const models={
+  sr5:[[-360,-160,-170,-360,-360,-360],[360,150,140,360,360,360]],
+  v2:[[-175,-135,-170,-175,-175,-175],[175,135,140,175,175,175]]
+};
+const I=[[1,0,0],[0,1,0],[0,0,1]];
+const down=[[1,0,0],[0,0,1],[0,-1,0]];
+// Each link uses its fixed transform followed by a local z rotation, in metres.
+const links=[
+  [I,[0,0,0]], [down,[0,0,.328]],
+  [[[1,0,0],[0,-1,0],[0,0,-1]],[.05,-.4,0]], [down,[-.05,.4,0]],
+  [[[1,0,0],[0,0,-1],[0,1,0]],[0,.136,0]], [down,[0,.1035,0]]
+];
+const dot = (a,b) => a.reduce((s,x,i)=>s+x*b[i],0);
+const mul = (A,B) => A.map(row=>B[0].map((_,i)=>dot(row,B.map(b=>b[i]))));
+function fk(q){
+  let R=I, p=[0,0,0];
+  const points=[];
+  links.forEach(([U,t],i)=>{
+    const a=q[i], c=cos(a), s=sin(a);
+    p=p.map((v,j)=>v+dot(R[j],t));
+    R=mul(mul(R,U),[[c,-s,0],[s,c,0],[0,0,1]]);
+    points.push(p);
+  });
+  const ep=hypot(p[0]-.4,p[1],p[2]-.8315);
+  const er=hypot(...R.flatMap((r,i)=>r.map((v,j)=>v-I[i][j])));
+  return {points,R,ep,er};
+}
+function allowed(q,model){
+  const [lo,hi]=models[model];
+  return q.every((a,i)=>degree(a)>=lo[i]-1e-10 && degree(a)<=hi[i]+1e-10);
+}
+const branches=[];
+const r=.4, Z=.4, offset=.136;
+function recover(g,rho,tau,k,theta){
+  const phi=-atan2(tau,rho), q4=atan2(-k,tau);
+  const s=sin(theta), c=cos(theta), c4=cos(q4), s4=sin(q4);
+  const ru=rho-k*c-.4*s+.05*c, zu=Z+k*s-.05*s-.4*c;
+  const u=atan2(.4*ru-.05*zu,.05*ru+.4*zu);
+  // Project the unit flange axes for R = I onto the wrist basis.
+  const q5=atan2(c4*s,c);
+  const wx=-s4*c*cos(phi)-c4*sin(phi), tx=c4*c*cos(phi)-s4*sin(phi);
+  const q6=atan2(wx,cos(q5)*tx+sin(q5)*s*cos(phi));
+  const q=[phi,u,u-theta,q4,q5,q6].map(wrap);
+  const pose=fk(q);
+  if(!(pose.ep<1e-12 && pose.er<1e-12)) throw Error('FK 复核失败');
+  branches.push({q,g,...pose});
+}
+// k = 0. Solve A sin θ + B cos θ = −(ρ²+Z²).
+for(const tau of [offset,-offset]){
+  for(const sign of [1,-1]){
+    const rho=sign*sqrt(r*r-offset*offset);
+    const a=-.8*rho-.1*Z, b=-.8*Z+.1*rho;
+    const mid=atan2(a,b), span=acos(-(rho*rho+Z*Z)/hypot(a,b));
+    for(const theta of [mid+span,mid-span])recover(tau>0?0:1,rho,tau,0,theta);
+  }
+}
+// sin θ = 0. Only cos θ = 1 fits the upper-arm length at this height.
+for(const sign of [1,-1]){
+  const s=sign*sqrt(13/80)-.05;
+  const k=(r*r-offset*offset-s*s)/(2*s);
+  const tau=sqrt(offset*offset-k*k);
+  for(const t of [tau,-tau])recover(2,s+k,t,k,0);
+}
+let selected=0,model='sr5';
+const plot=$('plot');
+function draw(){
+  const a=+$('az').value*PI/180, b=+$('el').value*PI/180;
+  const raw=([x,y,z])=>[x*cos(a)+y*sin(a),-z*cos(b)+(x*sin(a)-y*cos(a))*sin(b)];
+  const all=branches.flatMap(o=>o.points.map(raw));
+  const bounds=i=>[Math.min(...all.map(p=>p[i])),Math.max(...all.map(p=>p[i]))];
+  const [x0,x1]=bounds(0),[y0,y1]=bounds(1);
+  const scale=Math.min(470/(x1-x0),325/(y1-y0));
+  const project=p=>raw(p).map((v,i)=>i?199+scale*(v-(y0+y1)/2):290+scale*(v-(x0+x1)/2));
+  let out='';
+  function line(ps,color,w=1,dash=''){
+    out+='<polyline fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dash+'" points="'+ps.map(p=>p.join(',')).join(' ')+'"/>';
+  }
+  for(let i=-3;i<=6;i++){
+    const t=i*.1;
+    line([[t,-.35,0],[t,.35,0]].map(project),'#e1e9ee');
+    if(i<=3)line([[-.3,t,0],[.6,t,0]].map(project),'#e1e9ee');
+  }
+  const ps=branches[selected].points.map(project);
+  if($('ghost').checked)branches.forEach((o,j)=>{
+    if(j!==selected && allowed(o.q,model) && (+$('group').value<0 || o.g===+$('group').value))line(o.points.map(project),'#bfced6',2);
+  });
+  line([project([.4,0,0]),ps[5]],'#dca486',1.5,'5,5');
+  line(ps.slice(0,4),'#234864',7);
+  line(ps.slice(3,5),'#00897d',7);
+  line(ps.slice(4),'#c95420',5);
+  const labels=['基座','肩','肘','C','P','F'],placed=[];
+  ps.forEach(([x,y],i)=>{
+    const col=i<3?'#234864':i<5?'#00897d':'#c95420';
+    out+='<circle cx="'+x+'" cy="'+y+'" r="7" stroke="'+col+'" fill="'+(i===5?col:'white')+'" stroke-width="3"/>';
+    const opts=[[0,-23],[24,0],[-24,0],[0,25],[24,-22],[-24,-22],[24,22],[-24,22]];
+    const cost=([dx,dy])=>{
+      let n=(x+dx<23 || x+dx>557 || y+dy<15 || y+dy>381)?100:0;
+      for(const [u,v] of [...ps,...placed])if(Math.abs(x+dx-u)<26&&Math.abs(y+dy-v)<21)n+=8;
+      for(let j=1;j<6;j++){
+        const [u,v]=ps[j-1],du=ps[j][0]-u,dv=ps[j][1]-v;
+        const t=Math.max(0,Math.min(1,((x+dx-u)*du+(y+dy-v)*dv)/(du*du+dv*dv||1)));
+        if(hypot(x+dx-u-t*du,y+dy-v-t*dv)<14)n+=3;
+      }
+      return n;
+    };
+    const [dx,dy]=opts.sort((l,r)=>cost(l)-cost(r))[0];
+    placed.push([x+dx,y+dy]);
+    out+='<text x="'+(x+dx)+'" y="'+(y+dy+6)+'" fill="'+col+'" text-anchor="middle" stroke="white" paint-order="stroke" stroke-width="4" font-size="18" font-weight="600">'+labels[i]+'</text>';
+  });
+  plot.innerHTML=out;
+}
+function update(){
+  const o=branches[selected], q=o.q, g=o.g;
+  $('group').options[2].disabled=model==='v2';
+  document.querySelectorAll('.group').forEach((el,i)=>{
+    el.hidden=+$('group').value>=0 && i!==+$('group').value;
+  });
+  const k=-136*sin(q[3]), tau=136*cos(q[3]), theta=wrap(q[1]-q[2]);
+  const id=String(selected+1).padStart(2,'0');
+  $('active').textContent='构型 '+id+'　/　'+labels[g];
+  $('name').textContent=id+'　'+names[g];
+  for(const key of Object.keys(models))$(key).setAttribute('aria-pressed',String(key===model));
+  document.querySelectorAll('.picks button').forEach((el,i)=>{
+    el.disabled=!allowed(branches[i].q,model);
+    el.setAttribute('aria-pressed',String(i===selected));
+  });
+  document.querySelectorAll('.group small').forEach((e,i)=>{
+    e.textContent=branches.filter(b=>b.g===i&&allowed(b.q,model)).length+' / 4 合限';
+  });
+  $('limit').textContent=model==='sr5'?'原版第四轴允许 ±360°。切换至 v2，看看哪一组会消失。':'v2 第四轴只允许 ±175°，半周组的 ±180° 均超限。其余八组通过六轴限位检查。';
+  $('pass').textContent=allowed(q,'v2')?'两款机型均合限':'仅原版合限 · v2 第四轴超限 5°';
+  $('angles').innerHTML=q.map((v,i)=>{
+    const cls=g===2&&[1,2].includes(i)?'highlight':i===3&&g!==2?(g===0?'highlight':'warn'):'';
+    return '<div class="value '+cls+'"><b>q'+(i+1)+'</b><span>'+angle(v)+'</span></div>';
+  }).join('');
+  $('factor').innerHTML=g===2?'k × <mark>sin θ</mark> = 0':'<mark>k</mark> × sin θ = 0';
+  $('reason').textContent=g===2?'第二轴与第三轴同角，θ = 0，偏置保持水平。':'第四轴'+(g?'转过半周':'在零位')+'，偏置沿切向，k = 0。';
+  $('data').innerHTML=['θ = '+angle(theta),'k = '+fixed(k)+' mm','τ = '+fixed(tau)+' mm'].map(s=>'<span>'+s+'</span>').join('');
+  $('residual').textContent='位置误差 '+o.ep.toExponential(2)+' m，旋转误差 '+o.er.toExponential(2)+'。';
+  draw();
+}
+names.forEach((name,g)=>{
+  const box=document.createElement('div');
+  box.className='group';
+  box.innerHTML='<div class="row"><b>'+name+'</b><small></small></div><div class="picks"></div>';
+  branches.forEach(({q,g:group},i)=>{
+    if(g!==group)return;
+    const btn=document.createElement('button');
+    btn.innerHTML=String(i+1).padStart(2,'0')+'<span>'+angle(q[0],1)+'</span>';
+    btn.title='q₁ = '+angle(q[0])+'，q₂ = '+angle(q[1]);
+    btn.onclick=()=>{selected=i;update();};
+    box.lastElementChild.append(btn);
+  });
+  $('groups').append(box);
+});
+$('group').onchange=()=>{
+  const g=+$('group').value;
+  if(g>=0 && branches[selected].g!==g)selected=4*g;
+  update();
+};
+for(const key of Object.keys(models))$(key).onclick=()=>{
+  model=key;
+  if(key==='v2' && +$('group').value===1)$('group').value=-1;
+  if(!allowed(branches[selected].q,model))selected-=4;
+  update();
+};
+for(const id of ['az','el','ghost'])$(id).oninput=draw;
+function camera(a,b){$('az').value=(a+540)%360-180;$('el').value=b;draw();}
+$('reset').onclick=()=>camera(34,22);
+$('top').onclick=()=>camera(0,90);
+let drag;
+plot.onpointerdown=e=>{
+  plot.setPointerCapture(e.pointerId);
+  drag=[e.clientX,e.clientY,+$('az').value,+$('el').value];
+};
+plot.onpointermove=e=>{if(drag) camera(drag[2]+(drag[0]-e.clientX)*.55,drag[3]+(e.clientY-drag[1])*.45);};
+plot.onlostpointercapture=()=>{drag=null;};
+update();
+</script>
+</html>

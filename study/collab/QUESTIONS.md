@@ -1,5 +1,7 @@
 # 待解问题清单（可认领）
 
+> **2026-12-30 收尾**　请先看[当前结论与未决项](../summary/README.md)及[研究 SOP](../summary/07-analytical-ik-sop.md)。下文保留历史任务状态，固定 SR5 的根式问题已由 exp76、exp77 独立解决。
+
 **2026-10-17 GPT 编号登记**：`exp69_exact_gate_c_model.py` = 冻结 Gate C 的精确有理几何和合法目标旋转，给出非零 Jacobian 子式的精确见证，检查三生成元保持的六根集合；不声称完成区间路径认证。设计见 `GPT_GATE_C_SPEC_20261017.md`。
 
 **编号登记（Gate C 任务 C1，DeepSeek 子代理 `gate-c1-roots`，2026-10-17，先登记再用）**：`exp70_gate_c1_roots.py` = 在 exp69 冻结的精确模型上实现 `GPT_GATE_C_SPEC_20261017.md` §4 的六维平方系统（λ=0：`F(z)=[p(z)−p0; vee((S−Sᵀ)/2)]`，`S=R*ᵀR(z)`）与解析 Jacobian；以**精确有理区间算术**为后端（`fractions.Fraction` 端点、复矩形区间四则、无浮点舍入；种子中心 `exp(iq)` 与 B 的浮点逆仅用于选盒/预条件，随后冻结为精确二进制有理数），对 exp68 冻结抛光根表的六根 {1,4,6,8,10,13} 逐一认证 §5 收缩盒（中心/半径 2^−k 精确表示、B、η、κ、严格余量、`|trace S−3|<4` 假根排除、`z_j≠0`、六盒两两不交），证书写入 `study/exp70_gate_c1_certificate.json` 并带 `--verify` 精确复算通道；先单根（`--root`）后批量。边界：只做 C1——不认证路径段、不做拼接、不声明置换、不设置 `path_certified`。结果见 `T4-gate-c1.md`。

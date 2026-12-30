@@ -1,5 +1,7 @@
 # 深潜 ②：为什么这台臂没有闭式解，我们怎么绕过去；以及那台 3R 玩具臂的完整故事
 
+> **重要更正**　腕部偏置只排除球腕分解，固定 SR5 的一般根式结论及竖直特例见[精确证明](05-sr5-geometric-group.md)。以下 DEFAULT 3R 的换解结论已撤回，旧路径在采样间穿过奇异面。默认臂有四个无奇异连通域，改第三行 MDH 的 $a=1/10$ 后才得到此处所需的可换解对照，见 [exp74](../collab/GPT_PHYSICAL_CUSP_THEOREM_20261102.md)。
+
 > 零上下文可读。承接 [`README.md`](README.md) 的术语表。
 > 相关实验：`study/exp10_sr0_geometry.py`、`exp11_dh_continuation.py`、`exp12_sr0_solver.py`、
 > `exp13_homotopy_sr0_to_sr5.py`、`exp25_deterministic_count.py`、`exp53_second_neighbour.py`、

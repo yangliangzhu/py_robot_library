@@ -1,5 +1,7 @@
 # 深潜 ①：唯一性域，以及"A→B 到底能不能走"
 
+> **复核范围**　下文保留早期采样实验。[exp63](../exp63_segment_certificate.py) 对 seed 0 的 (1, 6) 完成了 118 段正性检查，其余见证不可一并升级为整段证据。指定轨迹与任意路径的区别见[复盘第 5 节](06-sr5-closeout.md)。
+
 > 零上下文可读。承接 [`README.md`](README.md) 的术语表；本文所有数字都来自本仓库命令。
 > 相关实验：`study/exp49_sr5_uniqueness.py`、`exp50_births_and_stops.py`、`exp51_event_resolution.py`、
 > `exp52_feasible_arcs.py`；详细日志 `study/NOTES.md` §3.31–§3.52；简报 `study/REPORT.md` 发现 4。

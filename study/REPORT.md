@@ -1,5 +1,7 @@
 # 研究简报：IK 解分支的结构，与无闭式解机械臂的完备求解
 
+> **历史记录**　本文保留当时的实验与判断。固定 SR5 的一般根式判定和竖直闭式解已有[收尾报告](summary/06-sr5-closeout.md)。默认 3R 的早期换解见证已撤回，详见[更正与新模型](collab/GPT_PHYSICAL_CUSP_THEOREM_20261102.md)。
+
 对象：珞石 SR5（6 轴、腕部偏置；与 SR4 同族同结构，按用户确认以 SR5 为准）。
 代码与数据：`py_robot_library` 分支 `study/ik-branch-and-continuation`，实验在 `study/`。
 **本简报的基线提交：`b33bd80`**（此提交上十条头条命令的实际输出见 `study/REPRODUCTION.md`）。

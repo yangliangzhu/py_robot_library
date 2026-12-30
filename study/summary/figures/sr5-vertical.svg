@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="386" viewBox="0 0 1060 386" role="img" aria-labelledby="title desc">
+  <title id="title">SR5 竖直约束的两种解法</title>
+  <desc id="desc">腕部向量 w 从 C 指向 P，始终与法兰末轴 n 垂直。末轴竖直时，w 位于水平面。其切向分量本来就水平，剩下的分量 kℓ 要么长度为零，要么方向水平。</desc>
+  <defs>
+    <marker id="head" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0 0 12 6 0 12Z" fill="#08786f"/>
+    </marker>
+    <marker id="dark" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0 0 12 6 0 12Z" fill="#163558"/>
+    </marker>
+    <style>
+      text {font: 20px "Noto Sans CJK SC","Microsoft YaHei",sans-serif; fill:#163558}
+      .label {font-weight:700;font-size:23px}
+      .formula {font:bold 23px Georgia,"DejaVu Serif",serif;fill:#08786f}
+      .edge {fill:none;stroke:#08786f;stroke-width:4;marker-end:url(#head)}
+      .axis {fill:none;stroke:#163558;stroke-width:3;marker-end:url(#dark)}
+      .guide {stroke:#8b9db2;stroke-width:2;stroke-dasharray:6 5}
+    </style>
+  </defs>
+  <rect width="1060" height="386" rx="14" fill="#f3f7fa"/>
+  <rect x="474" y="12" width="574" height="172" rx="12" fill="#ffffff"/>
+  <rect x="474" y="199" width="574" height="175" rx="12" fill="#ffffff"/>
+  <text class="label" x="30" y="44">竖直末轴与水平偏置</text>
+  <path d="M35 257 172 183H440L303 257Z" fill="#d2eeea" stroke="#88c4bc" stroke-width="1.5"/>
+  <path class="axis" d="M315 220V68"/>
+  <path d="M296 220V201H315" stroke="#163558" stroke-width="2" fill="none"/>
+  <path class="edge" d="M145 220H307"/>
+  <circle cx="145" cy="220" r="6" fill="#163558"/>
+  <circle cx="315" cy="220" r="6" fill="#163558"/>
+  <circle cx="315" cy="115" r="6" fill="#163558"/>
+  <text x="332" y="78">n</text>
+  <text x="330" y="121">p 法兰</text>
+  <text x="131" y="249">C</text>
+  <text x="312" y="249">P</text>
+  <text x="158" y="203" class="formula">w</text>
+  <text x="199" y="203">136 mm</text>
+  <text x="30" y="301">沿第五轴从 C 到 P，高度不变。</text>
+  <text x="30" y="342" class="formula">w · n = 0　⇒　k sin θ = 0</text>
+  <text class="label" x="500" y="51">甲　径向竖直平面内的投影为零</text>
+  <path class="guide" d="M504 111H680"/>
+  <path stroke="#b06a20" stroke-width="3" stroke-dasharray="6 4" d="M525 71 657 157"/>
+  <circle cx="586" cy="111" r="7" fill="#08786f"/>
+  <text x="662" y="162">ℓ</text>
+  <text x="715" y="100" class="formula">k = 0</text>
+  <text x="715" y="140">偏置只剩切向分量</text>
+  <text class="label" x="500" y="240">乙　投影沿水平方向</text>
+  <path class="guide" d="M504 304H680"/>
+  <path class="edge" d="M525 304H655"/>
+  <circle cx="525" cy="304" r="6" fill="#08786f"/>
+  <text class="formula" x="568" y="288">kℓ</text>
+  <text x="715" y="292" class="formula">sin θ = 0</text>
+  <text x="715" y="332">方向 ℓ 本身水平</text>
+</svg>
