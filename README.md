@@ -6,6 +6,8 @@ Python 机器人运动学库：DH 参数、正逆运动学、Jacobian 与几何�
 
 ## 逆解分支结构研究
 
+**《机械臂解析逆运动学研究手册》**　[交互版 HTML](study/summary/handbook/index.html) · [完整 PDF](study/summary/handbook/SR5.pdf) · [可打印记录表](study/summary/handbook/SR5-worksheet.pdf) · [本地预览方法](study/summary/README.md)
+
 **同一台珞石 SR5，为什么一般位姿没有通用根式解，法兰竖直时却能手算出十二组构型？** 关键在于长 136 mm 的腕部偏置始终垂直于末轴。末轴竖直时，偏置的高度差必须为零，几何方程分成两类可以分别闭式求解的情形。
 
 | 想做什么 | 从这里开始 |
