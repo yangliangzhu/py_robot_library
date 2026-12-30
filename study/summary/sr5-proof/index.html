@@ -10,17 +10,17 @@
 </head>
 <body><main class="wrap">
 <header class="hero">
-<div class="eyebrow">PY_ROBOT_LIBRARY / EXP76 / PROOF EXPLAINER</div>
+<div class="eyebrow">PY_ROBOT_LIBRARY / EXP76 + EXP77 / PROOF EXPLAINER</div>
 <h1><span class="grad">SR5 的逆解，为什么没有<br>通用的根式公式？</span></h1>
 <p class="sub">把六个关节的几何约束压成一个 16 次方程，再用两个素数揭示解的置换结构。真正的关口，是从“算术群”走到“几何群”。</p>
-<div class="chips"><span class="chip"><b>固定机械参数</b> · 位姿变化</span><span class="chip"><b>16 次</b> · 有理恢复</span><span class="chip"><b>41 / 43</b> · 精确有限域证据</span><span class="chip">推导已落盘 · 待独立复核</span></div>
+<div class="chips"><span class="chip"><b>固定机械参数</b> · 位姿变化</span><span class="chip"><b>16 次</b> · 有理恢复</span><span class="chip"><b>41 / 43</b> · 精确有限域证据</span><span class="chip">双四元数复核 · 两个全实目标</span></div>
 <div class="legend"><span><i class="dot"></i>代数计算</span><span><i class="dot purple"></i>域论桥接</span><span><i class="dot green"></i>证明结论</span><span><i class="dot orange"></i>边界与未决</span></div>
 <nav aria-label="页面导航"><a href="#io">证明了什么</a><a href="#overview">全链条</a><a href="#geometry">如何消元</a><a href="#primes">两个素数</a><a href="#bridge">关键桥接</a><a href="#evidence">证据与边界</a><a href="#sources">源码地图</a></nav>
 </header>
 <section class="card" id="io"><div class="sec-head"><span class="sec-no">01</span><h2>输入是机械臂，输出是公式存在性的判定</h2></div>
 <div class="io-grid"><article class="io-card in"><div class="label">INPUT / EXACT GEOMETRY</div><h3>SR5 的固定参数</h3><ul class="spec"><li><b>连杆变换</b><span><code>[6,4,4]</code> 精确有理矩阵</span></li><li><b>目标位姿</b><span><code>R [3,3], p [3]</code>，满足 RᵀR=I、det R=1</span></li><li><b>未知量</b><span>六个关节的正余弦，或半角参数</span></li></ul></article>
-<article class="io-card out"><div class="label green">OUTPUT / GEOMETRIC GROUP</div><h3>一般 IK 的几何群不可解</h3><div class="formula em">A₁₆ ⊆ G<sub>geom</sub> ⊆ S₁₆</div><p>因此，不能用有限次四则运算与开根，为一般目标位姿给出所有逆解。</p><p class="tagline">“可解群”是群论术语；“不可解”不妨碍数值求解。</p></article></div>
-<div class="note warn">结论针对一般位姿的代数 IK。某些特殊位姿仍可能有简单解；这里也没有判定实侧的 cuspidality。</div>
+<article class="io-card out"><div class="label green">OUTPUT / GEOMETRIC GROUP</div><h3>一般 IK 的几何群不可解</h3><div class="formula em">G<sub>geom</sub> = S₁₆</div><p>对一般目标位姿，即使只要求一条解分支，也无法用有限次四则运算和开根得到。</p><p class="tagline">“可解群”是群论术语；“不可解”不妨碍数值求解。</p></article></div>
+<div class="note warn">结论针对一般位姿的代数 IK。法兰末轴竖直时另有闭式解。这里也没有判定实侧的 cuspidality。</div>
 </section>
 <section class="card" id="overview"><div class="sec-head"><span class="sec-no">02</span><h2>五步看完整条证明</h2></div><p class="sec-lead">前半段算出一个足够大的算术群；后半段证明这种复杂性不能只来自常数域。</p>
 <div class="diagram"><svg viewBox="0 0 1250 245" role="img" aria-label="固定 SR5 经过消元、模素数证据、算术群和几何桥接，得到不可解性">
@@ -31,10 +31,10 @@
 <path class="flow" d="M475 109 H510" marker-end="url(#arrow)"/>
 <rect class="svgbox" x="515" y="45" width="210" height="125"/><text class="hint" x="534" y="72">03 / 群论</text><text class="title" x="534" y="103">算术群达到上界</text><text class="math" x="534" y="137">G_ar = S₁₆</text>
 <path class="flow purple" d="M725 109 H760" marker-end="url(#parrow)"/>
-<rect class="svgbox bridge" x="765" y="45" width="210" height="125"/><text class="hint" x="784" y="72">04 / 关键桥接</text><text class="title" x="784" y="103">正规 + 传递</text><text class="math" x="784" y="137">G_geom ◁ S₁₆</text>
+<rect class="svgbox bridge" x="765" y="45" width="210" height="125"/><text class="hint" x="784" y="72">04 / 关键桥接</text><text class="title" x="784" y="103">正规 + 奇置换</text><text class="math" x="784" y="137">G_geom ◁ S₁₆</text>
 <path class="flow purple" d="M975 109 H1010" marker-end="url(#parrow)"/>
-<rect class="svgbox result" x="1015" y="45" width="220" height="125"/><text class="hint" x="1034" y="72">05 / 结论</text><text class="title" x="1034" y="103">至少含 A₁₆</text><text class="math" x="1034" y="137">一般 IK 无根式解</text>
-<text class="hint" x="15" y="207">t = tan(q₁/2)；其余关节有理恢复。不是只找到一个必要方程。</text><text class="hint" x="765" y="207">这里使用 FK 源空间的几何不可约性。</text>
+<rect class="svgbox result" x="1015" y="45" width="220" height="125"/><text class="hint" x="1034" y="72">05 / 结论</text><text class="title" x="1034" y="103">几何群为 S₁₆</text><text class="math" x="1034" y="137">一般 IK 无根式解</text>
+<text class="hint" x="15" y="207">t = tan(q₁/2)，其余关节由 t 有理恢复，再回代原始 FK。</text><text class="hint" x="765" y="207">用两个判别式区分 A₁₆ 与 S₁₆。</text>
 </svg></div></section>
 <section class="card" id="geometry"><div class="sec-head"><span class="sec-no">03</span><h2>先借助机械几何，把问题压到 16 次</h2></div><p class="sec-lead">末端轴向位移可以先扣除。余下的腕部偏置，满足长度固定与两个正交约束。</p>
 <div class="two-col"><div class="mini"><div class="label">WRIST GEOMETRY</div><h3>三条约束，消去腕部自由度</h3><div class="formula">w·m = 0<br>w·w = δ²<br>w·n = 0</div><p class="sec-lead">n 是目标末轴，m 是第四关节轴，w 是扣去末段后的腕部偏置，δ=17/125。</p></div><div class="mini"><div class="label">ELIMINATION</div><h3>一个二次约束 + 两个线性方程</h3><div class="formula">k² = K<br>f₀ + k f₁ = 0<br>⇒ f₀² − K f₁² = 0</div><p class="sec-lead">旋转坐标中的总次数至多 8；代入半角参数后，得到次数至多 16 的多项式。</p></div></div>
@@ -60,6 +60,13 @@ R*ᵀR* = I，det R* = 1；机械参数保持 SR5 不变。</pre></details></sec
 <path class="flow purple" d="M860 111 H905" marker-end="url(#parrow)"/>
 <rect class="svgbox result" x="910" y="45" width="230" height="135"/><text class="title" x="932" y="79">复杂性确属位姿变量</text><text class="math" x="932" y="114">N = A₁₆ 或 S₁₆</text><text class="hint" x="932" y="148">两者都不可解</text>
 </svg></div>
+<h3>再移动 1 mm，如何区分 A₁₆ 与 S₁₆？</h3>
+<p>exp77 从原始连杆矩阵独立消元，复现上面 17 个系数。再选两个新目标，保持旋转矩阵与水平位置不变，只改变高度。两者各有 16 个不同的合限实解。</p>
+<div class="table-wrap"><table><thead><tr><th>目标</th><th>腕部参考点 P（米）</th><th>模 89 因式次数</th><th>判别式模 89</th></tr></thead>
+<tbody><tr><td>A</td><td>(0.130, 0, 0.828)</td><td>16</td><td>56，非平方</td></tr>
+<tr><td>B</td><td>(0.130, 0, 0.829)</td><td>7 + 9</td><td>34，平方</td></tr></tbody></table></div>
+<p>若几何群只含偶置换，判别式就能写成一个有理常数乘以某个位姿有理函数的平方。两处非零值之比应是有理平方。但模 89 后，两值之比是非平方。因此几何群还包含奇置换。</p>
+<div class="formula em">A₁₆ ⊆ G<sub>geom</sub>，加上一个奇置换 ⇒ G<sub>geom</sub> = S₁₆</div>
 <div class="logic"><div class="mini"><div class="label">算术群 / G_ar</div><h3>允许常数也被交换</h3><p>把系数看作 ℚ 上的位姿函数。群可能包含由代数常数贡献的复杂性。</p></div><div class="mini"><div class="label">几何群 / G_geom</div><h3>固定全部代数常数</h3><p>只保留解随位姿变化的置换结构。这才对应复数域上的 IK 单值化。</p></div><div class="mini"><div class="label green">为什么不可解</div><h3>A₁₆ 无法逐层变成交换群</h3><p>它是非交换单群。根式扩张要求可解群，因此一般 IK 不能由根式表达。</p></div></div>
 <details><summary>反例：为什么不能只停在“算术群是 S₁₆”？</summary><p>把一个算术群为 S₁₆ 的常系数多项式原封不动放到每个位姿上。它的算术群仍很大，但在 ℂ 上，16 个解全是固定常数，几何群平凡。</p><p>这种覆盖在复数域上分成 16 个分量。真实 FK 的源空间几何不可约，正好排除了这种情况。</p></details>
 </section>
@@ -68,13 +75,14 @@ R*ᵀR* = I，det R* = 1；机械参数保持 SR5 不变。</pre></details></sec
 <tr><td>无伪根恢复</td><td>分母 gcd、特征零数域完整 FK 重建</td><td>连接消元根与真实 IK</td></tr>
 <tr><td>算术群</td><td>模 41 / 43 分解、Rabin 判据、Jordan 定理</td><td>得到 S₁₆</td></tr>
 <tr><td>几何桥接</td><td>可分特化、几何不可约性、正规子群分类</td><td>得到 A₁₆ ⊆ G_geom</td></tr>
-<tr><td>复核状态</td><td>脚本精确复算通过；推导待独立复核</td><td>232 tests passed · ruff clean（该提交）</td></tr>
+<tr><td>独立复核与加强</td><td>3+3 双四元数消元，两个判别式的平方类不同</td><td>得到 G_geom = S₁₆</td></tr>
 </tbody></table></div>
-<div class="note warn">尚未区分几何群究竟为 A₁₆ 还是 S₁₆。旧 Gate C 的具体回路仍未认证；本证明给出另一条代数路线。它也不意味着所有特殊位姿都无简单解。</div>
+<div class="note warn">旧 Gate C 的具体回路仍未认证。这里用代数方法判定一般位姿的可解性。实解之间能否沿特定路径互相到达，需要单独检验。</div>
 </section>
-<section class="card" id="sources"><div class="sec-head"><span class="sec-no">07</span><h2>继续读与复算</h2></div><div class="two-col"><div class="mini"><h3>仓库中的完整证据</h3><ul><li><a href="../../collab/GPT_SR5_ALGEBRAIC_NONSOLVABILITY_20261103.md">完整推导：机械几何到正规子群</a></li><li><a href="../../exp76_sr5_arithmetic_certificate.py">exp76：生成与验证脚本</a></li><li><a href="../../exp76_sr5_arithmetic_certificate.json">精确证书：系数、因子、恢复关系</a></li><li><a href="https://github.com/yangliangzhu/py_robot_library/blob/7faf540/model/configs/rokae_sr5.yaml">原始 SR5 配置</a></li></ul></div><div class="mini"><h3>用到的数学结果</h3><ul><li><a href="https://arxiv.org/abs/1209.5169">Jones：本原置换群中的循环</a></li><li><a href="https://www.math.u-bordeaux.fr/~acadoret/fg.pdf">Cadoret：算术与几何基本群</a></li></ul><p class="tagline">这些定理提供桥接；本项目的几何消元与证书另行推导。</p></div></div><pre>python3 -m study.exp76_sr5_arithmetic_certificate \
-  --verify study/exp76_sr5_arithmetic_certificate.json</pre></section>
-<footer>py_robot_library · exp76 · 固定参数的 SR5 · 基于提交 7faf540 的讲解页<br>这是证明思路的可视化；严谨细节、适用开集与恢复分母见完整文档。</footer>
+<section class="card" id="sources"><div class="sec-head"><span class="sec-no">07</span><h2>继续读与复算</h2></div><div class="two-col"><div class="mini"><h3>仓库中的完整证据</h3><ul><li><a href="../05-sr5-geometric-group.md">exp77 完整证明、16 解示例与竖直公式</a></li><li><a href="../../exp77_sr5_geometric_group.py">独立双四元数复算脚本</a></li><li><a href="../../collab/GPT_SR5_ALGEBRAIC_NONSOLVABILITY_20261103.md">完整推导：机械几何到正规子群</a></li><li><a href="../../exp76_sr5_arithmetic_certificate.py">exp76：生成与验证脚本</a></li><li><a href="../../exp76_sr5_arithmetic_certificate.json">精确证书：系数、因子、恢复关系</a></li><li><a href="https://github.com/yangliangzhu/py_robot_library/blob/7faf540/model/configs/rokae_sr5.yaml">原始 SR5 配置</a></li></ul></div><div class="mini"><h3>用到的数学结果</h3><ul><li><a href="https://arxiv.org/abs/1209.5169">Jones：本原置换群中的循环</a></li><li><a href="https://www.math.u-bordeaux.fr/~acadoret/fg.pdf">Cadoret：算术与几何基本群</a></li></ul><p class="tagline">这些定理提供桥接；本项目的几何消元与证书另行推导。</p></div></div><pre>python3 -m study.exp76_sr5_arithmetic_certificate \
+  --verify study/exp76_sr5_arithmetic_certificate.json
+python3 -B -m study.exp77_sr5_geometric_group</pre></section>
+<footer>py_robot_library · exp76 / exp77 · 固定参数的 SR5<br>这是证明思路的可视化；严谨细节、适用开集与恢复分母见完整文档。</footer>
 </main>
 <script>
 const board=document.getElementById('orbitboard'),info=document.getElementById('cycle-info');

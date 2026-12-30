@@ -1,15 +1,16 @@
-"""Solve a pose completely: every IK solution of the SR5, with the residuals to prove it.
+"""Enumerate and FK-check candidate branches for a single SR5 pose.
 
-The study's recipe, packaged as one call.  Three modes, all returning verified solutions:
+The study provides four modes. A missed branch or an empty result is possible.
 
-* ``"census"`` -- multi-start Levenberg-Marquardt (about 2 s for 300 seeds).  The workhorse: complete
-  on most poses, and the cheapest of the three that is reliable.
+* ``"algebraic"`` uses numerical polynomial roots and geometric back-substitution.
+  It uses a direct closed form for a vertical flange axis.
+* ``"census"`` runs multi-start Levenberg-Marquardt (about 2 s for 300 seeds).
 * ``"homotopy"`` -- SR0's closed-form fibre (eight solutions, no random seed) carried along
   ``link 5 y: 0 -> 0.136 m`` (about 0.5 s).  Fast, and complete when the straight path carries its
   branches; it returns few or no solutions when branches stall at a discriminant, which is a
   *result* of the method rather than a failure of the call (see NOTES 3.10).
 * ``"scan"`` -- solve the intermediate arm on a grid of parameters and carry everything forward
-  (about 30 s).  The complete version: it found solutions a 1000-seed census missed (NOTES 3.11), at
+  (about 30 s).  It found solutions a 1000-seed census missed (NOTES 3.11), at
   15x the cost.
 
 Every returned solution is checked against the forward kinematics, so a caller never has to trust the
@@ -24,7 +25,7 @@ Usage::
     from study.complete_ik import solve_all
 
     solutions = solve_all(model, target)                 # census mode
-    solutions = solve_all(model, target, mode="homotopy")  # fast, complete when unobstructed
+    solutions = solve_all(model, target, mode="algebraic", match=1e-7)
     for solution in solutions:
         print(solution.source, solution.q, solution.error)
 """
@@ -95,12 +96,13 @@ def solve_all(
     match: float = 1e-3,
     rng: np.random.Generator | None = None,
 ) -> list[Solution]:
-    """Every IK solution of the SR5 for one pose.
+    """Find and verify distinct SR5 joint configurations for one pose.
 
     Args:
         model: The SR5 model (any backend; the J_dh path is built from the config on the numpy side).
         target: Desired 4x4 tool pose.
-        mode: ``"census"``, ``"homotopy"`` or ``"scan"``.
+        mode: ``"census"``, ``"homotopy"``, ``"scan"`` or ``"algebraic"``. The
+            algebraic mode uses no seed and checks the supplied joint bounds.
         seeds: Multi-start seeds (census mode) or seeds per grid point (scan mode).
         grid: Parameter samples along the path (scan mode).
         sigma_floor: Clearance below which the tracker halves its step.
@@ -113,8 +115,16 @@ def solve_all(
     Raises:
         ValueError: If ``mode`` is unknown.
     """
+    if mode == "algebraic":
+        from study.sr5_algebraic import solve
+
+        branches = solve(model, target, match=match)
+        return [
+            solution for q in branches
+            if (solution := _verify(model, np.asarray(target), q, mode)) is not None
+        ]
     if mode not in {"census", "homotopy", "scan"}:
-        raise ValueError(f"mode must be 'census', 'homotopy' or 'scan', got {mode!r}")
+        raise ValueError(f"mode must be 'census', 'homotopy', 'scan' or 'algebraic', got {mode!r}")
     rng = np.random.default_rng(0) if rng is None else rng
     circular = iks.circular_joints(model)
     offset = float(link_transforms()[4][1, 3])
